@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Institutional Records: 1899–1945 — Asylum Notes Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe6d8;
+    --ink:#1f1b16;
+    --accent:#7b0606;
+    --muted:#6b645d;
+    --card:#f9f5ef;
+    --shadow:rgba(12,10,8,0.18);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background: linear-gradient(180deg,#2b2b2b 0%, #151414 40%), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><rect width="100%" height="100%" fill="%23efe6d8" opacity="0.05"/></svg>') repeat;
+    font-family: "PT Serif", Georgia, serif;
+    color:var(--ink);
+    padding:28px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:980px;
+    margin:0 auto;
+    background: linear-gradient(180deg, rgba(255,250,242,0.98), rgba(250,244,237,0.98));
+    border:1px solid rgba(0,0,0,0.12);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    border-radius:12px;
+    padding:18px;
+  }
+  header{
+    display:flex;
+    gap:18px;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .ledger-title{
+    font-size:20px;
+    letter-spacing:1px;
+    color:var(--ink);
+    font-weight:700;
+    display:block;
+    margin-bottom:2px;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:0;
+  }
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:12px 0 18px 0;
+    align-items:center;
+  }
+  select,input[type=number],button,label{
+    font-family: "Source Code Pro", monospace;
+    font-size:13px;
+    padding:8px 10px;
+    border-radius:8px;
+    border:1px solid rgba(0,0,0,0.12);
+    background:transparent;
+    color:var(--ink);
+  }
+  .controls label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+  .controls .spacer{flex:1}
+  button.primary{
+    background:linear-gradient(180deg,#6b0a0a,#8b1a1a);
+    color:#fff; border:1px solid rgba(0,0,0,0.25);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.36);
+    cursor:pointer;
+  }
+  button.ghost{
+    background:transparent;
+    border:1px dashed rgba(0,0,0,0.12);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .note-list{margin-top:8px}
+  details.file{
+    background:var(--card);
+    border-radius:8px;
+    padding:12px;
+    margin-bottom:10px;
+    border:1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 6px 18px var(--shadow);
+  }
+  summary.file-sum{
+    font-weight:700;
+    cursor:pointer;
+    list-style:none;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:6px 8px;
+    border-radius:6px;
+    background:linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));
+  }
+  .meta{font-size:12px;color:var(--muted)}
+  pre.record{
+    background: linear-gradient(180deg, rgba(240,232,219,1), rgba(250,246,236,1));
+    border-radius:6px;
+    padding:14px;
+    margin-top:10px;
+    white-space:pre-wrap;
+    font-family: "PT Serif", serif;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    border:1px solid rgba(0,0,0,0.04);
+  }
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .footer{
+    margin-top:14px;
+    font-size:12px;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  /* flicker effect for header */
+  @keyframes flicker {
+    0% { opacity:1 }
+    7% { opacity:0.85 }
+    10% { opacity:1 }
+    30% { opacity:0.9 }
+    100% { opacity:1 }
+  }
+  .led{animation: flicker 6s infinite; display:inline-block}
+
+  @media(max-width:720px){
+    .controls{flex-direction:column;align-items:stretch}
+    header{flex-direction:column;align-items:flex-start;gap:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" role="main" aria-labelledby="title">
+  <header>
+    <div>
+      <div id="title" class="ledger-title led">Institutional Records — 1899–1945</div>
+      <div class="subtitle">A generator of archival patient case notes, styled to the period. For fictional use only.</div>
+    </div>
+    <div style="margin-left:auto" class="meta">Theme: dark archival • Max 5 records • Exportable</div>
+  </header>
+
+  <div class="controls" role="region" aria-label="controls">
+    <label>Note Depth:
+      <select id="depth">
+        <option value="minimal">Minimal — clipped ledger</option>
+        <option value="detailed">Detailed — structured case</option>
+        <option value="super" selected>Super Detailed — case diary (long)</option>
+      </select>
+    </label>
+
+    <label>Records:
+      <select id="count">
+        <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+      </select>
+    </label>
+
+    <label>Freeform:
+      <select id="freeform">
+        <option value="off" selected>Off (list pools)</option>
+        <option value="on">On (more narrative, random)</option>
+      </select>
+    </label>
+
+    <div class="spacer"></div>
+
+    <div class="tools">
+      <button class="primary" id="generate">Generate Notes</button>
+      <button class="ghost" id="clear">Clear</button>
+      <button class="ghost" id="export">Save Notes as .txt</button>
+    </div>
+  </div>
+
+  <div class="note-list" id="list" aria-live="polite"></div>
+
+  <div class="footer">Content intentionally dark and historically-styled (fictional). This tool uses period language and references practices used between 1899–1945.</div>
+</div>
+
+<script>
+/* =============================
+   Dark, era-specific data pools
+   (1899 — 1945 window)
+   ============================= */
+
+const causes = [
+  "Dementia praecox (schizophrenic process)",
+  "Manic-depressive insanity (affective psychosis)",
+  "General paralysis of the insane (tertiary syphilis)",
+  "Melancholia with stupor",
+  "Puerperal mania (postnatal psychosis)",
+  "Senile decay (senile dementia)",
+  "Epileptic insanity (post-ictal confusion)",
+  "Hysteria / conversion disorder (female-coded)",
+  "Chronic intemperance — alcoholic insanity",
+  "Shell shock / war neurosis (combat hysteria, 1914–1920s)",
+  "Religious mania — persecutory inspiration",
+  "Persecutory delusional disorder",
+  "Neurasthenic exhaustion",
+  "Congenital idiocy / imbecility (archival term)",
+  "Moral insanity / psychopathic constitution",
+  "Psychosexual derangement (period diagnosis)",
+  "Postpartum melancholia",
+  "Dementia arteriosclerotica (vascular decline)",
+  "Hebephrenic confusion (disorganized type)",
+  "Catatonic stupor or excitement",
+  "Traumatic encephalopathy (industrial injury)",
+  "Pellagra-related psychosis (niacin deficiency)",
+  "Thyrotoxic psychosis (thyroid-related)",
+  "Obsessive-compulsive rituals of a delusional nature",
+  "Acute confusional states following infection",
+  "Melancholic paranoia with night terrors"
+];
+
+const symptoms = [
+  "persistent mutism and refusal to answer",
+  "intermittent violent outbursts toward attendants",
+  "compulsive chanting of prayers through the night",
+  "refusal of nourishment and spitting out food",
+  "wandering corridors unclothed and exposed to weather",
+  "self-mutilation: scratching until flesh is raw",
+  "grandiose delusions; proclaims self king or saint",
+  "nocturnal screams which raise all wards",
+  "auditory hallucinations commanding action or bloodletting",
+  "waxy rigidity and fixed posturing for hours",
+  "ceaseless pacing, incapable of rest",
+  "compulsive counting and obsessive washing rituals",
+  "insistence of insects crawling under the skin (formication)",
+  "sudden collapse into prolonged stupor after exertion",
+  "visual hallucinations of rot, machinery, or flame",
+  "fugue-like departures culminating in wandering miles",
+  "inappropriate laughter at funerals or prayers",
+  "fixed blank stare with little response to voice",
+  "monosyllabic utterances and blocking of thought",
+  "hypergraphia: frantic, unreadable letter-writing",
+  "sexual exhibitionism or gross disinhibition",
+  "tremor of limbs and muttered incoherence",
+  "repetitive requests to be drowned or burned",
+  "vivid olfactory hallucinations of decay",
+  "bruising and skin tears from struggles with straps",
+  "loss of short-term memory and clock confusion",
+  "paranoid insistence that ward staff are impostors",
+  "violent opposition to feeding or care",
+  "trance-like staring and self-directed movements",
+  "weeping at fixed intervals without cause",
+  "rapid alternation of rage and laughter",
+  "repeated attempts to leave the premises despite restraints"
+];
+
+const treatments = [
+  "continuous wet pack (cold sheet wraps for hours)",
+  "prolonged warm immersion (hydrotherapy, days at a time)",
+  "alternating hot/cold spinal douches",
+  "ice-water plunge followed by re-wrapping",
+  "open-air regimen: enforced exposure in airing courts",
+  "seclusion with leather straps and canvas camisole",
+  "straight-jacket / restraining chair",
+  "nasogastric forced feeding (tube feeding)",
+  "chloral hydrate night draughts",
+  "bromide and opiate mixtures for prolonged quiet",
+  "paraldehyde mixtures to induce evening calm",
+  "barbiturate sleep therapy—prolonged narcosis",
+  "insulin coma therapy (stepwise hypoglycemic coma)",
+  "metrazol (cardiazol) convulsive therapy — violent seizures",
+  "electroconvulsive therapy (ECT) — electrically induced fits",
+  "malarial fever therapy (induced fevers for GPI)",
+  "mercury rubs and potassium iodide course (syphilis regimen)",
+  "arsphenamine (Salvarsan) injections — early syphilis therapy",
+  "tonsillectomy & dental extraction (focal infection theory)",
+  "moral treatment (strict discipline, routine labour)",
+  "occupational therapy (work in laundry/farm under guard)",
+  "hypnosis / suggestion work (limited cases permitted)",
+  "prefrontal leucotomy (early psychosurgery, frontal)",
+  "cranial cauterization / local trephination (rare fringe)",
+  "high-calorie milk and cream diet (to combat wasting)",
+  "liver/yeast extracts for pellagra or deficiency",
+  "iodine/thyroid extracts for mixed stupor states",
+  "experimental sleep deprivation sessions",
+  "sensory isolation therapy"
+];
+
+const progressTemplates = [
+  "Slight amelioration of agitation; psychosis otherwise unchanged.",
+  "Marked increase in stupor following procedure; responsiveness reduced.",
+  "Brief lucidity observed after convulsion; patient called mother by name.",
+  "Patient resists nursing; weight loss of note over a fortnight.",
+  "Aggression less frequent but replaced by prolonged withdrawal and silence.",
+  "Seizures provoked during therapy; staff performed immediate revival.",
+  "Temporary improvement in sleep and appetite; formal thought disorder unchanged.",
+  "Rapid decline into incoherent mutterings and non-response to ordinary stimuli.",
+  "Family report failure of recognition; visits distress patient further.",
+  "Prognosis guarded; further trials carry risk but may yield transient clarity.",
+  "Patient expired following complication of induced fever treatment.",
+  "Subject displays flattened affect and unnatural cheer after operation.",
+  "Considered chronic and not fit for discharge under present knowledge.",
+  "Observation: patient finds ritual washing soothing; supervised practice recommended.",
+  "Stabilized enough for supervised light occupational tasks; cognition remains poor.",
+  "Delusions consolidate despite repeated shock therapy; insight absent.",
+  "Persistent refusal to eat; supplementary nasogastric feeding maintained.",
+  "Night terrors continue following sleep therapy; dreams persist of drowning.",
+  "Little change in core symptoms; vocalization increased, enabling better monitoring.",
+  "Intermittent orientation to name/place, relapse into confusion thereafter."
+];
+
+const patientQuotes = [
+  "\"They stitch the night into my sleeves.\"",
+  "\"The walls whisper names and the bed replies.\"",
+  "\"Wash me until there is nothing left of me.\"",
+  "\"The bells hollow my bones with music.\"",
+  "\"I tasted copper and the room folded inwards.\"",
+  "\"Mother? They have wrapped the clock in cloth.\"",
+  "\"Do not feed me the bread that hums.\"",
+  "\"He promised to sew my shadow to his coat.\"",
+  "\"I dug the light and it bled like a child.\"",
+  "\"I am an instrument; strike me till I sing.\"",
+  "\"The doctor put the sun into my arm and I could not breathe.\"",
+  "\"There are eyes under the wardrobe.\"",
+  "\"I dreamed the tub filled with letters and they floated away.\"",
+  "\"Tell my sister I have folded myself into the bed.\"",
+  "\"Count the seconds until the floor remembers us.\"",
+  "\"They teach us to sleep with pebbles in the mouth.\"",
+  "\"The teeth in the dark talk of work and knives.\""
+];
+
+/* =============================
+   Helper utilities
+   ============================= */
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function randint(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function sampleUnique(arr,k){
+  const copy=arr.slice(); const out=[];
+  for(let i=0;i<Math.min(k,copy.length);i++){
+    const idx=Math.floor(Math.random()*copy.length);
+    out.push(copy.splice(idx,1)[0]);
+  }
+  return out;
+}
+function randDate(){
+  const start=new Date(1899,0,1).getTime();
+  const end=new Date(1945,11,31).getTime();
+  const d=new Date(randint(start,end));
+  const opt={ year:'numeric', month:'short', day:'numeric' };
+  try{ return d.toLocaleDateString('en-US',opt); }catch(e){ return d.toDateString(); }
+}
+
+/* =============================
+   Compose readable story-style records
+   ============================= */
+function composeRecord(id,depth,free){
+  const admission=randDate();
+  const cause=rand(causes);
+  const [s1,s2,s3]=sampleUnique(symptoms,3);
+  const [t1,t2,t3]=sampleUnique(treatments,3);
+  const p1=rand(progressTemplates), p2=rand(progressTemplates), p3=rand(progressTemplates);
+  const q=rand(patientQuotes);
+
+  const paragraphs=[];
+
+  // First paragraph: arrival & symptoms
+  paragraphs.push(`Patient No. ${id} — admitted ${admission} under certificate for ${cause}. Upon arrival, the patient presented with ${s1}, compounded by ${s2} and ${s3}. Home care had become impossible, and attendants feared for both patient and family.`);
+
+  // Second paragraph: treatments
+  paragraphs.push(`Initial treatment involved ${t1}. Attendants observed the patient ${rand(['resisting vigorously', 'collapsing into stupor', 'muttering incoherently'])}. Later, ${t2} was applied; the patient ${rand(['convulsed violently', 'fell into a deep sleep', 'spoke in fragments of coherence'])}. During the procedures, the patient whispered, ${q}.`);
+
+  // Third paragraph: further treatments & feeding
+  paragraphs.push(`${t3} was considered but deferred due to physical fragility. Feeding remains challenging: ${rand(['milk only tolerated', 'nasal tube feeding required', 'solid food refused'])}.`);
+
+  // Fourth paragraph: progress notes & prognosis
+  if(depth==='minimal') paragraphs.push(`Progress notes indicate: ${p1}`);
+  else if(depth==='detailed') paragraphs.push(`Progress notes: ${p1} ${p2}`);
+  else paragraphs.push(`Progress notes: ${p1} ${p2} ${p3} The attending physician observes that while some interventions produce brief clarity, the overall course is chronic and risk of further deterioration remains high.`);
+
+  // Freeform: occasionally split paragraphs or add extra narrative
+  if(free && Math.random()>0.5){
+    return paragraphs.join('\n\n');
+  }else{
+    return paragraphs.join(' ');
+  }
+}
+
+/* =============================
+   Main rendering
+   ============================= */
+const list=document.getElementById('list');
+const generateBtn=document.getElementById('generate');
+const clearBtn=document.getElementById('clear');
+const exportBtn=document.getElementById('export');
+
+generateBtn.addEventListener('click',()=>{
+  const depth=document.getElementById('depth').value;
+  const count=Math.min(5,Math.max(1,parseInt(document.getElementById('count').value||'1')));
+  const free=(document.getElementById('freeform').value==='on');
+  for(let i=0;i<count;i++){
+    const id=randint(1000,9999);
+    const text=composeRecord(id,depth,free);
+    appendRecord(id,text);
+  }
+});
+
+clearBtn.addEventListener('click',()=>{ list.innerHTML=''; });
+
+exportBtn.addEventListener('click',()=>{
+  const blocks=Array.from(list.querySelectorAll('pre.record')).map(el=>el.textContent);
+  if(blocks.length===0){ alert('No records to export. Generate notes first.'); return; }
+  const header="Institutional Records — 1899–1945\nGenerated: "+(new Date()).toString()+"\n\n";
+  const content=header+blocks.join('\n\n'+'-'.repeat(48)+'\n\n');
+  const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='asylum_records_1899-1945.txt';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },1000);
+});
+
+function appendRecord(id,text){
+  const details=document.createElement('details'); details.className='file';
+  const summary=document.createElement('summary'); summary.className='file-sum';
+  summary.innerHTML=`<span>Patient Record — #${id}</span><span class="meta">${new Date().toLocaleString()}</span>`;
+  const pre=document.createElement('pre'); pre.className='record'; pre.textContent=text;
+  details.appendChild(summary); details.appendChild(pre);
+  list.prepend(details); details.open=true;
+}
+
+// Accessibility: Enter triggers generate
+['depth','count','freeform'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ generateBtn.click(); } });
+});
+</script>
+</body>
+</html>
